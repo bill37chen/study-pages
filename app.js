@@ -126,8 +126,10 @@ function progress() {
   const active=catalog.filter(c=>get(c.number).read||get(c.number).pos||last(c.number)||get(c.number).draft?.some(x=>x));
   main.innerHTML=`<section class="page-head"><h1>学习记录</h1></section>
    <div class="totals"><div><b>${read}</b>已读文章</div><div><b>${attempted.length}</b>已测文章</div><div><b>${right} / ${3*attempted.length}</b>答对题数</div></div>
-   <p class="footnote">按每篇最近一次提交统计。成绩和草稿保存在当前浏览器，更换设备或清除网站数据后不会保留。</p>
+   ${StudySync.badge()}
+   <p class="footnote">这里按本机每篇最近一次提交统计。开启同步后，交卷时会把答案发到私有仓库，供后续选题和讲评使用。阅读进度和草稿只存在本机。</p>
    ${active.length?active.map(c=>row(c,true)).join(''):'<p class="empty">从今天的第一篇开始吧。<br><a class="primary" href="#home">去阅读</a></p>'}`;
+  StudySync.refresh();
 }
 const dataCache=new Map();
 let currentRead=null, scrollTimer, routeId=0;
@@ -202,9 +204,16 @@ function format(q,a) {
 function normalize(input) {
   return input.normalize('NFKC').trim().replace('−','-');
 }
+// Match the private grader's decimal equality, including values past JS float precision.
+function decimal(input) {
+  const value=normalize(input);
+  const [whole,fraction='']=value.replace(/^-/,'').split('.');
+  const units=whole.replace(/^0+/,'')||'0', tail=fraction.replace(/0+$/,'');
+  return (value.startsWith('-')&&(units!=='0'||tail)?'-':'')+units+'.'+tail;
+}
 function correct(q,text) {
   if(q.options) return text===q.answer;
-  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(normalize(text)) && Number(normalize(text))===Number(q.answer);
+  return /^-?(?:\d+\.?\d*|\.\d+)$/.test(normalize(text)) && decimal(text)===decimal(q.answer);
 }
 function quiz(c,data) {
   const qs=data.questions,id=c.number;
@@ -240,14 +249,16 @@ function quiz(c,data) {
       const group=form.querySelectorAll('fieldset')[i];
       let message='';
       if(!vals[i]) message='请先完成这道题';
+      else if(vals[i].length>40) message='请把答案控制在 40 个字符内';
       else if(!q.options&&!/^-?(?:\d+\.?\d*|\.\d+)$/.test(normalize(vals[i]))) message='请输入数字，无需填写单位';
       group.querySelector('.error').textContent=message;
       if(message&&!bad) bad=group;
     });
     if(bad){bad.querySelector('input').focus({preventScroll:true});bad.scrollIntoView({block:'center'});return;}
     const score=qs.reduce((n,q,i)=>n+Number(correct(q,vals[i])),0);
-    save(id,{attempts:[...(get(id).attempts||[]),{values:vals,score,time:Date.now()}],draft:null});
+    save(id,{attempts:[...(get(id).attempts||[]),StudySync.makeAttempt(c,vals,score)],draft:null});
     results(c,qs);
+    StudySync.kick();
   };
   if($('#cancel')) $('#cancel').onclick=()=>{save(id,{draft:null});results(c,qs);};
 }
@@ -258,6 +269,7 @@ function results(c,qs) {
    <h1>${esc(c.title)}</h1>
    <section class="score"><div><span>第 ${attempts.length} 次自测</span><h2>${score===3?'全部正确':'答对 '+score+' 题'}</h2></div><strong>${score}<small> / 3</small></strong></section>
    <div class="controls"><button id="redo">${icon('redo')}重新答题</button><button id="copy">${icon('copy')}复制答案</button></div>
+   ${StudySync.badge(id)}
    <div id="manual-copy"></div>
    ${qs.map((q,i)=>{
      const ok=correct(q,values[i]);
@@ -267,6 +279,7 @@ function results(c,qs) {
     }).join('')}
    <div class="submit"><a class="primary" href="${next?'#read/'+next.number:'#home'}">${next?'阅读另一篇':'回到每日两读'} ${icon('arrow')}</a></div>
   </div>`;
+  StudySync.refresh();
   $('#redo').onclick=()=>{save(id,{draft:['','','']});quiz(c,{questions:qs});window.scrollTo(0,0);};
   $('#copy').onclick=async()=>{
     const text=`第 ${id} 篇《${c.title}》第 ${attempts.length} 次答题：`+qs.map((q,i)=>`${i+1}. ${values[i]}${q.unit||''}`).join('，');
@@ -285,7 +298,7 @@ async function route(){
   const c=catalog.find(item=>item.number===id);
   document.title=c?c.title+' · 知外':'知外 · 每日两读';
   $('#jump').hidden=true;
-  const section=(c?sourcePage():view)||'home';
+  const section=(c?sourcePage():view==='sync'?'progress':view)||'home';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+section?'page':'false'));
   main.focus({preventScroll:true});window.scrollTo(0,0);
   if(c&&(view==='read'||view==='quiz')){
@@ -301,9 +314,10 @@ async function route(){
     }
   } else {
     put('source',['library','progress'].includes(view)?view:'home');
-    if(view==='library') library();else if(view==='progress')progress();else home();
+    if(view==='library') library();else if(view==='progress')progress();else if(view==='sync')StudySync.setup();else home();
   }
 }
 history.scrollRestoration='manual';
 window.addEventListener('hashchange',route);
 route();
+StudySync.startup();
