@@ -2,6 +2,7 @@
 const $ = selector => document.querySelector(selector);
 const main = $('#main');
 const catalog = JSON.parse($('#catalog').textContent);
+const retired = JSON.parse($('#retired').textContent);
 const days = [...new Set(catalog.map(item => item.day))];
 const sourcePage=()=>['library','progress'].includes(get('source'))?get('source'):'home';
 const prefix = 'zhiwai:study:v1:';
@@ -88,7 +89,7 @@ function card(item) {
 function home() {
   const current=catalog.filter(c=>c.day===days[0]);
   const done=current.filter(c=>last(c.number)).length;
-  main.innerHTML=`<section class="issue-head"><div><div class="date">${dateLabel(days[0])}</div><h1>每日两读<span class="stamp">.</span></h1></div>
+  main.innerHTML=`<section class="issue-head"><div><div class="date">${dateLabel(days[0])}</div><h1>每日一读<span class="stamp">.</span></h1></div>
     <a class="summary" href="#progress" aria-label="已完成 ${done} 篇自测，查看学习记录">
       <svg width="41" height="41" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--rule)" stroke-width="4"/>
       <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="${done*100/current.length} 100" transform="rotate(-90 22 22)"/></svg>
@@ -128,7 +129,7 @@ function progress() {
    <div class="totals"><div><b>${read}</b>已读文章</div><div><b>${attempted.length}</b>已测文章</div><div><b>${right} / ${3*attempted.length}</b>答对题数</div></div>
    ${StudySync.badge()}
    <p class="footnote">这里按本机每篇最近一次提交统计。开启同步后，交卷时会把答案发到私有仓库，供后续选题和讲评使用。阅读进度和草稿只存在本机。</p>
-   ${active.length?active.map(c=>row(c,true)).join(''):'<p class="empty">从今天的第一篇开始吧。<br><a class="primary" href="#home">去阅读</a></p>'}`;
+   ${active.length?active.map(c=>row(c,true)).join(''):'<p class="empty">从今天的文章开始吧。<br><a class="primary" href="#home">去阅读</a></p>'}`;
   StudySync.refresh();
 }
 const dataCache=new Map();
@@ -143,10 +144,29 @@ async function fetchLesson(c) {
   return dataCache.get(c.number);
 }
 function subhead(c, back=false) {
-  return `<div class="backline"><a href="${back?'#read/'+c.number:'#'+sourcePage()}">${icon('back',17)}${back?'返回文章':{home:'每日两读',library:'文章库',progress:'学习记录'}[sourcePage()]}</a>
+  return `<div class="backline"><a href="${back?'#read/'+c.number:'#'+sourcePage()}">${icon('back',17)}${back?'返回文章':{home:'每日一读',library:'文章库',progress:'学习记录'}[sourcePage()]}</a>
   ${back?'<span>第 '+c.number+' 篇</span>':'<button id="size" aria-label="切换正文字号">'+(get('large',false)?'字号 −':'字号 ＋')+'</button>'}</div>`;
 }
 function exercise(box) {
+  if(box.dataset.experiment==='circle'){
+    const range=box.querySelector('input');
+    range.oninput=()=>{
+      const w=range.valueAsNumber;
+      box.querySelector('.signal').style.width=(w*10)+'px';
+      box.querySelector('output').textContent=w+' 格'+(w===12?' · 横竖相等':'');
+    };
+    range.oninput();
+    return;
+  }
+  if(box.dataset.experiment==='blind-spot'){
+    const button=box.querySelector('button');
+    button.onclick=()=>{
+      const hidden=box.querySelector('.sight').classList.toggle('no-lines');
+      button.textContent=hidden?'显示线段':'隐藏线段';
+      button.setAttribute('aria-pressed',String(!hidden));
+    };
+    return;
+  }
   box.innerHTML=`<div class="experiment"><h3>同样净增 8 家，谁改变了决定？</h3>
   <label for="loss">被劝退的商户 <output for="loss" id="amount"></output></label>
   <input type="range" min="0" max="32" step="1" value="12" id="loss">
@@ -171,8 +191,7 @@ function reading(c,data) {
   $('#jump').hidden=false;
   $('#jump').href='#quiz/'+id;
   $('#jump').innerHTML=icon('pen',16)+(last(id)?'查看自测':'去答题');
-  const box=$('[data-experiment]');
-  if(box) exercise(box);
+  main.querySelectorAll('[data-experiment]').forEach(exercise);
   $('#size').onclick=()=>{
     const large=!get('large',false);
     put('large',large);$('.prose').dataset.font=large?'big':'normal';
@@ -277,7 +296,7 @@ function results(c,qs) {
       <p>${esc(q.text)}</p><p class="response">你的答案　${esc(format(q,values[i]))}
       ${ok?'':'<br>正确答案　'+esc(format(q,q.answer))}</p><p class="why">${esc(q.why)}</p></section>`;
     }).join('')}
-   <div class="submit"><a class="primary" href="${next?'#read/'+next.number:'#home'}">${next?'阅读另一篇':'回到每日两读'} ${icon('arrow')}</a></div>
+   <div class="submit"><a class="primary" href="${next?'#read/'+next.number:'#home'}">${next?'阅读另一篇':'回到每日一读'} ${icon('arrow')}</a></div>
   </div>`;
   StudySync.refresh();
   $('#redo').onclick=()=>{save(id,{draft:['','','']});quiz(c,{questions:qs});window.scrollTo(0,0);};
@@ -295,8 +314,14 @@ async function route(){
   const ticket=++routeId;
   remember();currentRead=null;clearTimeout(scrollTimer);$('#bar').style.width='0';
   const [view='home',id]=location.hash.slice(1).split('/');
+  const archived=retired.find(item=>item.number===id);
+  if(archived && (view==='read'||view==='quiz')){
+    location.replace('#read/'+archived.replacement);
+    notify('这天已改为一篇，已打开新版文章。');
+    return;
+  }
   const c=catalog.find(item=>item.number===id);
-  document.title=c?c.title+' · 知外':'知外 · 每日两读';
+  document.title=c?c.title+' · 知外':'知外 · 每日一读';
   $('#jump').hidden=true;
   const section=(c?sourcePage():view==='sync'?'progress':view)||'home';
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+section?'page':'false'));

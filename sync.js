@@ -12,7 +12,7 @@ const StudySync = (() => {
   const state=uid=>uid?get('delivery-'+uid):{};
   let message='', busy=false, timer, delay=5000, epoch=0;
   const fail=msg=>{throw new Error(msg);};
-  const attempts=()=>catalog.flatMap(c=>(get(c.number).attempts||[]).map(a=>({c,a})));
+  const attempts=()=>[...catalog,...retired].flatMap(c=>(get(c.number).attempts||[]).map(a=>({c,a})));
   const oldCount=()=>attempts().filter(x=>!x.a.mobileId).length;
   const pending=()=>attempts().filter(({a})=>a.mobileId&&!state(a.mobileId).done&&!state(a.mobileId).rejected)
     .sort((x,y)=>x.a.time-y.a.time);
@@ -99,7 +99,7 @@ const StudySync = (() => {
       Number.isSafeInteger(a.time)&&/^[a-f0-9]{16}$/.test(a.version)&&/^[a-f0-9]{32}$/.test(a.mobileId);
   }
   function queueOld(){
-    for(const c of catalog){
+    for(const c of [...catalog,...retired]){
       const list=get(c.number).attempts;
       if(list?.some(a=>!a.mobileId)){
         save(c.number,{attempts:list.map(a=>a.mobileId?a:{...a,mobileId:id(),version:a.version||c.version})});
@@ -219,7 +219,7 @@ const StudySync = (() => {
     const panel=active()?
       '<div class="sync-line"><span data-delivery="" aria-live="polite"></span><b>study · 私有</b></div>'+
       '<p id="sync-message" class="error" role="status" hidden></p>'+
-      '<div class="controls"><a href="#home">回到每日两读 '+icon('arrow',16)+'</a><button id="sync-retry" hidden>立即重试</button></div>'+
+      '<div class="controls"><a href="#home">回到每日一读 '+icon('arrow',16)+'</a><button id="sync-retry" hidden>立即重试</button></div>'+
       (old?'<div class="sync-history"><p>这台设备还有 '+old+' 次作答只保存在本机。如果已经在对话中讲评过，可以跳过。</p><button id="sync-upload">补传这 '+old+' 次作答</button></div>':'')+
       '<p class="footnote">断网时请保留浏览器数据。联网后保持页面打开或下次再打开，未送达的作答会自动重试。</p>'+
       '<button id="sync-off">断开本机连接</button><p class="footnote">断开后停止发送并清除本机令牌。已送达的答案保留在私库，待发送记录会在重新连接后继续同步。</p>':
