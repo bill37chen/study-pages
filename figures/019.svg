@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 186">
+<rect x="0" y="0" width="320" height="186" rx="0" fill="#faf7ee"/>
+<text x="160" y="25" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">可可脂晶体的熔点范围（℃）</text>
+<path d="M78 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="78" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">26</text>
+<path d="M120 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="120" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">28</text>
+<path d="M162 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="162" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">30</text>
+<path d="M204 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="204" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">32</text>
+<path d="M246 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="246" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">34</text>
+<path d="M288 42V151" fill="none" stroke="#cde7df" stroke-width="2"/>
+<text x="288" y="173" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">36</text>
+<text x="36" y="56" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">IV 型</text>
+<rect x="78" y="40" width="42" height="20" rx="4" fill="#19344b"/>
+<text x="157" y="55" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">26–28</text>
+<text x="36" y="99" text-anchor="middle" font-size="16" font-weight="600" fill="#107469">V 型</text>
+<rect x="204" y="83" width="42" height="20" rx="4" fill="#107469"/>
+<text x="170" y="98" text-anchor="middle" font-size="16" font-weight="600" fill="#107469">32–34</text>
+<text x="36" y="142" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">VI 型</text>
+<rect x="246" y="126" width="42" height="20" rx="4" fill="#19344b"/>
+<text x="212" y="141" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">34–36</text>
+</svg>
