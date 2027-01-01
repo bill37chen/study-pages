@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185">
+<rect x="0" y="0" width="320" height="185" rx="0" fill="#faf7ee"/>
+<text x="80" y="24" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">第一次</text>
+<circle cx="80" cy="97" r="57" fill="#cde7df"/>
+<circle cx="80" cy="97" r="3" fill="#19344b"/>
+<path d="M80 97l52 30m-13 0h13l-6 -11" fill="none" stroke="#b44228" stroke-width="3"/>
+<text x="118" y="151" text-anchor="middle" font-size="16" font-weight="600" fill="#b44228">花</text>
+<text x="236" y="24" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">第二次</text>
+<circle cx="236" cy="97" r="57" fill="#cde7df"/>
+<circle cx="236" cy="97" r="3" fill="#19344b"/>
+<path d="M236 97l52 30m-13 0h13l-6 -11" fill="none" stroke="#b44228" stroke-width="3"/>
+<text x="274" y="151" text-anchor="middle" font-size="16" font-weight="600" fill="#b44228">花</text>
+<path d="M80 97H140l-9 -6m9 6l-9 6M236 97V146l-6 -9m6 9l6 -9" fill="none" stroke="#107469" stroke-width="3"/>
+<text x="122" y="80" text-anchor="middle" font-size="16" font-weight="600" fill="#107469">太阳</text>
+<text x="202" y="151" text-anchor="middle" font-size="16" font-weight="600" fill="#107469">太阳</text>
+<text x="65" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">右偏 30°</text>
+<text x="236" y="171" text-anchor="middle" font-size="16" font-weight="600" fill="#19344b">左偏 60°</text>
+</svg>
